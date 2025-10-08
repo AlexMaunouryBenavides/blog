@@ -1,0 +1,151 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { siteConfig } from '../data/config/site.js';
+
+interface Props {
+  frontmatter: {
+    id: number;
+    title: string;
+    date: string;
+    continent: string;
+    religion: string;
+    keywords: string[];
+    cover: string;
+    summary: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+const { title, date, continent, religion, keywords, cover, summary } = frontmatter;
+
+const formattedDate = new Date(date).toLocaleDateString('fr-FR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const publishedDate = new Date(date).toISOString();
+
+// JSON-LD pour le SEO
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  image: new URL(cover, Astro.site).toString(),
+  datePublished: publishedDate,
+  dateModified: publishedDate,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: siteConfig.name,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL(siteConfig.defaultImage, Astro.site).toString(),
+    },
+  },
+  description: summary,
+  keywords: keywords.join(', '),
+  articleSection: continent,
+};
+---
+
+<BaseLayout title={`${title} | ${siteConfig.name}`} description={summary} image={cover} article={true}>
+  <!-- JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <article class="py-12">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="mb-8 text-sm" aria-label="Breadcrumb">
+          <ol class="flex items-center space-x-2">
+            <li>
+              <a href="/" class="hover:opacity-80">Accueil</a>
+            </li>
+            <li>/</li>
+            <li>
+              <a href="/articles" class="hover:opacity-80">Articles</a>
+            </li>
+            <li>/</li>
+            <li class="font-medium" style="color: var(--color-text);">{title}</li>
+          </ol>
+        </nav>
+
+        <!-- En-tête de l'article -->
+        <header class="mb-8">
+          <h1 class="text-4xl md:text-5xl font-bold mb-4" style="color: var(--color-text);">
+            {title}
+          </h1>
+
+          <!-- Métadonnées -->
+          <div class="flex flex-wrap items-center gap-4 mb-6" style="color: #6b7280;">
+            <time datetime={publishedDate} class="flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              {formattedDate}
+            </time>
+            <span class="flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              {continent}
+            </span>
+            <span class="flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
+              {religion}
+            </span>
+          </div>
+
+          <!-- Mots-clés -->
+          <div class="flex flex-wrap gap-2 mb-6">
+            {keywords.map((keyword) => (
+              <span class="px-3 py-1 rounded-full text-sm font-medium" style="background-color: #dbeafe; color: #1e40af;">
+                {keyword}
+              </span>
+            ))}
+          </div>
+
+          <!-- Image de couverture -->
+          <div class="aspect-video overflow-hidden rounded-lg shadow-lg mb-8">
+            <img
+              src={cover}
+              alt={title}
+              class="w-full h-full object-cover"
+              loading="eager"
+            />
+          </div>
+
+          <!-- Résumé -->
+          <p class="text-xl leading-relaxed border-l-4 pl-4 italic" style="color: #6b7280; border-color: #3b82f6;">
+            {summary}
+          </p>
+        </header>
+
+        <!-- Contenu de l'article -->
+        <div class="prose prose-lg max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-3 prose-p:mb-4 prose-p:leading-relaxed prose-a:no-underline hover:prose-a:underline prose-ul:my-6 prose-ol:my-6 prose-li:my-2">
+          <slot />
+        </div>
+
+        <!-- Navigation entre articles -->
+        <div class="mt-12 pt-8 border-t" style="border-color: #e5e7eb;">
+          <a
+            href="/articles"
+            class="inline-flex items-center gap-2 font-semibold hover:opacity-80"
+            style="color: var(--color-accent);"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Retour aux articles
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

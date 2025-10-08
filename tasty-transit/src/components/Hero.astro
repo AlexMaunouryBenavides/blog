@@ -1,0 +1,39 @@
+---
+import { siteConfig } from '../data/config/site.js';
+---
+
+<section class="hero-section flex items-center text-center">
+  <div class="hero-overlay"></div>
+  <div class="container relative z-10 ">
+    <div class="max-w-fit mx-auto backdrop-blur-sm">
+      <h1 class="text-4xl md:text-9xl text-[var(--color-bg)]">
+        {siteConfig.name}
+      </h1>
+      <p class="text-md text-[var(--color-bg)]">
+        Plongez dans l'histoire et découvrez les figures emblématiques qui ont façonné le monde.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    position: relative;
+    background-image: url('/images/hero-bg.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 500px;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-text);
+    opacity: 40%;
+    z-index: 1;
+  }
+</style>

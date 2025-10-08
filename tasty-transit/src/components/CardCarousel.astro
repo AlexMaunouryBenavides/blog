@@ -1,0 +1,333 @@
+---
+interface Props {
+  articles: any[];
+  title?: string;
+}
+
+const { articles, title = "NOUVEAUX HÉROS" } = Astro.props;
+---
+
+<div class="carousel-wrapper">
+  <div class="carousel-title-container">
+    <h1 class="carousel-main-title">{title}</h1>
+  </div>
+
+  <div class="carousel-container">
+    <button class="carousel-btn carousel-btn-left" aria-label="Previous">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M15 18l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="carousel-track">
+      {articles.map((article) => (
+        <div class="carousel-card">
+          <a href={`/personnage/${article.frontmatter.id}`} class="card-link">
+            <div class="card-image">
+              <img
+                src={article.frontmatter.cover}
+                alt={article.frontmatter.title}
+              />
+            </div>
+            <div class="card-content">
+              <h3 class="card-title">{article.frontmatter.title}</h3>
+              <p class="card-subtitle">{article.frontmatter.continent}</p>
+              <p class="card-description">{article.frontmatter.summary}</p>
+            </div>
+          </a>
+        </div>
+      ))}
+    </div>
+
+    <button class="carousel-btn carousel-btn-right" aria-label="Next">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .carousel-wrapper {
+    width: 100%;
+    padding: 60px 0;
+    
+    overflow: hidden;
+  }
+
+  .carousel-title-container {
+    text-align: center;
+    
+  }
+
+  .carousel-main-title {    
+    font-size: 4rem;
+    font-weight: normal;
+    letter-spacing: 0.2em;   
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .carousel-container {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 40px 0;   
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel-card {
+    flex: 0 0 auto;
+    width: 320px;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+   
+  }
+
+  .carousel-card:hover {
+    transform: translateY(-10px) scale(1.02);
+  }
+
+  .card-link {
+    display: block;
+    text-decoration: none;        
+    overflow: hidden;
+    box-shadow: 0 10px 12px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .card-link:hover {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .card-image {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .card-link:hover .card-image img {
+    transform: scale(1.1);
+  }
+
+  .card-content {
+    padding: 30px;
+    text-align: center;
+  }
+
+  .card-title {
+    
+    font-size: 1.2rem;
+    font-weight: normal;
+    color: var(--color-text);
+    margin: 0 0 10px 0;
+    line-height: 1.3;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--color-accent);       
+    letter-spacing: 0.05em;
+    font-style: italic;
+  }
+
+  .card-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: var(--color-accent);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(242, 29, 57, 0.3);
+  }
+
+  .carousel-btn:hover {
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 8px 30px rgba(242, 29, 57, 0.5);
+  }
+
+  .carousel-btn:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .carousel-btn-left {
+    left: 0;
+  }
+
+  .carousel-btn-right {
+    right: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .carousel-main-title {
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .carousel-container {
+      padding: 0 60px;
+    }
+
+    .carousel-card {
+      width: 280px;
+    }
+
+    .carousel-btn {
+      width: 50px;
+      height: 50px;
+    }
+
+    .card-content {
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .carousel-main-title {
+      font-size: 1.8rem;
+    }
+
+    .carousel-container {
+      padding: 0 50px;
+    }
+
+    .carousel-card {
+      width: 260px;
+    }
+
+    .carousel-btn {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>
+
+<script>
+  // Carousel Navigation
+  document.addEventListener('DOMContentLoaded', () => {
+    const track = document.querySelector('.carousel-track') as HTMLElement;
+    const btnLeft = document.querySelector('.carousel-btn-left') as HTMLButtonElement;
+    const btnRight = document.querySelector('.carousel-btn-right') as HTMLButtonElement;
+    const cards = document.querySelectorAll('.carousel-card');
+
+    if (!track || !btnLeft || !btnRight || cards.length === 0) return;
+
+    const cardWidth = (cards[0] as HTMLElement).offsetWidth + 15; // card width + gap
+    let scrollPosition = 0;
+
+    const updateButtons = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      btnLeft.style.opacity = scrollPosition <= 0 ? '0.3' : '1';
+      btnRight.style.opacity = scrollPosition >= maxScroll ? '0.3' : '1';
+      btnLeft.style.cursor = scrollPosition <= 0 ? 'not-allowed' : 'pointer';
+      btnRight.style.cursor = scrollPosition >= maxScroll ? 'not-allowed' : 'pointer';
+    };
+
+    const scrollToPosition = (position: number) => {
+      track.scrollTo({
+        left: position,
+        behavior: 'smooth'
+      });
+    };
+
+    btnLeft.addEventListener('click', () => {
+      if (scrollPosition > 0) {
+        scrollPosition = Math.max(0, scrollPosition - cardWidth);
+        scrollToPosition(scrollPosition);
+      }
+    });
+
+    btnRight.addEventListener('click', () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (scrollPosition < maxScroll) {
+        scrollPosition = Math.min(maxScroll, scrollPosition + cardWidth);
+        scrollToPosition(scrollPosition);
+      }
+    });
+
+    track.addEventListener('scroll', () => {
+      scrollPosition = track.scrollLeft;
+      updateButtons();
+    });
+
+    // Perspective effect on scroll
+    const updatePerspective = () => {
+      const trackRect = track.getBoundingClientRect();
+      const trackCenter = trackRect.left + trackRect.width / 2;
+
+      cards.forEach((card) => {
+        const cardElement = card as HTMLElement;
+        const cardRect = cardElement.getBoundingClientRect();
+        const cardCenter = cardRect.left + cardRect.width / 2;
+        const distance = cardCenter - trackCenter;
+        const maxDistance = trackRect.width / 2;
+        const percentage = Math.max(-1, Math.min(1, distance / maxDistance));
+
+        const rotateY = percentage * 15; // max rotation 15deg
+        const translateZ = Math.abs(percentage) * -50; // move back
+        const opacity = 1 - Math.abs(percentage) * 0.3; // fade
+
+        cardElement.style.transform = `
+          rotateY(${rotateY}deg)
+          translateZ(${translateZ}px)
+          ${cardElement.matches(':hover') ? 'translateY(-10px) scale(1.02)' : ''}
+        `;
+        cardElement.style.opacity = opacity.toString();
+      });
+    };
+
+    track.addEventListener('scroll', updatePerspective);
+    window.addEventListener('resize', updatePerspective);
+    updatePerspective();
+    updateButtons();
+
+  });
+</script>

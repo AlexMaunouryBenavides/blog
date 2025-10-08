@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import FilterSidebar from '../components/FilterSidebar.astro';
+import SearchBar from '../components/SearchBar.astro';
+import LoadMoreButton from '../components/LoadMoreButton.astro';
+import { siteConfig } from '../data/config/site.js';
+
+// Récupérer tous les articles
+const allArticlesGlob = import.meta.glob('../content/personnages/*.md', { eager: true });
+const allArticles = Object.values(allArticlesGlob) as any[];
+
+// Trier par date
+const sortedArticles = allArticles.sort((a: any, b: any) => {
+  return new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime();
+});
+
+// Extraire les valeurs uniques pour les filtres
+const continents = [...new Set(allArticles.map((article: any) => article.frontmatter.continent))];
+const religions = [...new Set(allArticles.map((article: any) => article.frontmatter.religion))];
+const allKeywords = [...new Set(allArticles.flatMap((article: any) => article.frontmatter.keywords))];
+---
+
+<BaseLayout title={`Articles | ${siteConfig.name}`} description="Découvrez tous les personnages historiques de notre collection">
+  <div class="py-12">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- En-tête -->
+      <div class="mb-8">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4" style="color: var(--color-text);">
+          Tous les personnages
+        </h1>
+        <p class="text-lg" style="color: #6b7280;">
+          Explorez notre collection complète de biographies historiques
+        </p>
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="mb-8">
+        <SearchBar />
+      </div>
+
+      <!-- Grille principale : Sidebar + Articles -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar de filtres -->
+        <div class="lg:col-span-1">
+          <FilterSidebar continents={continents} religions={religions} keywords={allKeywords} />
+        </div>
+
+        <!-- Liste des articles -->
+        <div class="lg:col-span-3">
+          <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {sortedArticles.map((article) => (
+              <div class="article-item" data-continent={article.frontmatter.continent} data-religion={article.frontmatter.religion} data-keywords={JSON.stringify(article.frontmatter.keywords)}>
+                <ArticleCard {...article.frontmatter} />
+              </div>
+            ))}
+          </div>
+
+          <!-- Bouton "Afficher plus" -->
+          <LoadMoreButton />
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  let currentDisplayCount = 10;
+  const articlesPerPage = 10;
+
+  function updateArticlesDisplay() {
+    const articleItems = document.querySelectorAll('.article-item');
+    const loadMoreBtn = document.getElementById('load-more-btn') as HTMLButtonElement;
+    const articlesCount = document.getElementById('articles-count');
+
+    // Obtenir les filtres actifs
+    const activeFilters = getActiveFilters();
+
+    // Filtrer les articles
+    let visibleArticles = 0;
+    let totalFiltered = 0;
+
+    articleItems.forEach((item, index) => {
+      const element = item as HTMLElement;
+      const continent = element.dataset.continent || '';
+      const religion = element.dataset.religion || '';
+      const keywords = JSON.parse(element.dataset.keywords || '[]');
+
+      // Vérifier si l'article correspond aux filtres
+      const matchesFilters = matchesActiveFilters(continent, religion, keywords, activeFilters);
+
+      if (matchesFilters) {
+        totalFiltered++;
+        if (totalFiltered <= currentDisplayCount) {
+          element.style.display = 'block';
+          visibleArticles++;
+        } else {
+          element.style.display = 'none';
+        }
+      } else {
+        element.style.display = 'none';
+      }
+    });
+
+    // Mettre à jour le bouton et le compteur
+    if (loadMoreBtn) {
+      loadMoreBtn.disabled = visibleArticles >= totalFiltered;
+      loadMoreBtn.style.display = visibleArticles >= totalFiltered ? 'none' : 'block';
+    }
+
+    if (articlesCount) {
+      articlesCount.textContent = `Affichage de ${visibleArticles} sur ${totalFiltered} articles`;
+    }
+  }
+
+  function getActiveFilters() {
+    const continentCheckboxes = document.querySelectorAll('input[name="continent"]:checked');
+    const religionCheckboxes = document.querySelectorAll('input[name="religion"]:checked');
+    const keywordCheckboxes = document.querySelectorAll('input[name="keyword"]:checked');
+
+    return {
+      continents: Array.from(continentCheckboxes).map(cb => (cb as HTMLInputElement).value),
+      religions: Array.from(religionCheckboxes).map(cb => (cb as HTMLInputElement).value),
+      keywords: Array.from(keywordCheckboxes).map(cb => (cb as HTMLInputElement).value),
+    };
+  }
+
+  function matchesActiveFilters(continent: string, religion: string, keywords: string[], activeFilters: any) {
+    // Si aucun filtre n'est actif, tout correspond
+    if (activeFilters.continents.length === 0 && activeFilters.religions.length === 0 && activeFilters.keywords.length === 0) {
+      return true;
+    }
+
+    // Vérifier les filtres
+    const continentMatch = activeFilters.continents.length === 0 || activeFilters.continents.includes(continent);
+    const religionMatch = activeFilters.religions.length === 0 || activeFilters.religions.includes(religion);
+    const keywordMatch = activeFilters.keywords.length === 0 || activeFilters.keywords.some((kw: string) => keywords.includes(kw));
+
+    return continentMatch && religionMatch && keywordMatch;
+  }
+
+  // Gérer le bouton "Afficher plus"
+  const loadMoreBtn = document.getElementById('load-more-btn');
+  loadMoreBtn?.addEventListener('click', () => {
+    currentDisplayCount += articlesPerPage;
+    updateArticlesDisplay();
+  });
+
+  // Gérer les changements de filtres
+  window.addEventListener('filtersChanged', () => {
+    currentDisplayCount = articlesPerPage;
+    updateArticlesDisplay();
+  });
+
+  // Initialiser l'affichage
+  updateArticlesDisplay();
+</script>

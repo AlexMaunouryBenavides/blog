@@ -1,0 +1,53 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Shippori+Mincho&display=swap");
+@import "tailwindcss";
+@layer base {
+  :root {
+    --color-text: #6c76c0;
+    --color-accent: #f21d39;
+    --color-bg: #f5f5fa;
+    --color-black: #333;
+  }
+}
+
+body {
+  @apply transition-colors duration-200;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Shippori Mincho", serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Shippori Mincho", serif;
+  font-weight: 700;
+}
+
+/* Style général de la scrollbar (Chrome, Edge, Safari) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px; /* épaisseur */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-black); /* fond de la piste */
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-text); /* couleur du "pouce" */
+  border-radius: 9999px;
+}
+
+/* Optionnel : effet au survol */
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-accent, #888);
+}
+
+/* Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text) var(--color-black);
+}

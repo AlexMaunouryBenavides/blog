@@ -1,0 +1,93 @@
+---
+import { menuItems } from '../data/menu.js';
+import { siteConfig } from '../data/config/site.js';
+---
+
+<header id="header-bg" class="sticky top-0 z-50 w-full backdrop-blur-sm">
+  <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center">
+        <a href="/" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <img
+            src="/images/Tempera.png"
+            alt={siteConfig.name}
+            class="h-20 w-auto object-cover"
+            loading="eager"
+          />          
+        </a>
+      </div>
+
+      <div class="hidden md:flex items-center space-x-8">
+        {menuItems.map((item) => (
+          <a
+            href={item.href}
+            class="transition-colors font-medium"
+            style="color: var(--color-text);"
+            onmouseover="this.style.color='var(--color-accent)'"
+            onmouseout="this.style.color='var(--color-text)'"
+          >
+            {item.name}
+          </a>
+        ))}
+      </div>
+
+      <!-- Menu mobile -->
+      <div class="md:hidden flex items-center">
+        <button
+          id="mobile-menu-button"
+          type="button"
+          class="p-2 rounded-lg hover:opacity-70 transition-opacity"
+          aria-label="Menu mobile"
+          style="color: var(--color-text);"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu mobile dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden pb-4">
+      {menuItems.map((item) => (
+        <a
+          href={item.href}
+          class="block py-2 transition-colors"
+          style="color: var(--color-text);"
+          onmouseover="this.style.color='var(--color-accent)'"
+          onmouseout="this.style.color='var(--color-text)'"
+        >
+          {item.name}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const mobileMenuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const header = document.getElementById('header-bg');
+
+  mobileMenuButton?.addEventListener('click', () => {
+    mobileMenu?.classList.toggle('hidden');
+  });
+
+  let isScrolled = false; // état actuel
+
+  const handleScroll = () => {
+    const scrolled = window.scrollY >= 100;
+
+    if (scrolled !== isScrolled) {
+      // On ne change les classes que si l'état a changé
+      if (scrolled) {
+        header?.classList.replace('bg-[var(--color-black)]', 'bg-[var(--color-text)]');
+      } else {
+        header?.classList.replace('bg-[var(--color-text)]', 'bg-[var(--color-black)]');
+      }
+      isScrolled = scrolled;
+    }
+  };
+
+  window.addEventListener('scroll', handleScroll);
+</script>

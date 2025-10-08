@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import CardCarousel from '../components/CardCarousel.astro';
+import { siteConfig } from '../data/config/site.js';
+import About from '../components/About.astro';
+
+// Récupérer tous les articles Markdown
+const allArticlesGlob = import.meta.glob('../content/personnages/*.md', { eager: true });
+const allArticles = Object.values(allArticlesGlob) as any[];
+
+// Trier par date (plus récent en premier)
+const sortedArticles = allArticles.sort((a: any, b: any) => {
+  return new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime();
+});
+
+// Prendre les 3 derniers articles
+const latestArticles = sortedArticles.slice(0,5);
+
+// JSON-LD pour la page d'accueil
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.name,
+  description: siteConfig.description,
+  url: Astro.site,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: siteConfig.name,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL(siteConfig.defaultImage, Astro.site).toString(),
+    },
+  },
+};
+---
+
+<BaseLayout>
+  <!-- JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- Hero Section -->
+  <Hero />
+
+  <!-- Section des derniers articles avec carousel -->
+  <CardCarousel articles={latestArticles} title="Nouveaux héros" />
+
+  <div class="text-center">
+    <a
+      href="/articles"
+      class="inline-block px-8 py-3 font-semibold hover:opacity-90 transition-all shadow-md hover:shadow-lg"
+      
+    >
+      Explorer tous les héros
+    </a>
+  </div>
+
+  <!-- Section À propos -->
+   <About/>
+  <!-- <section id="about" class="py-32">
+    <div class="container mx-auto px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-6xl m-auto relative">
+          <h2 class="text-3xl md:text-7xl mb-4 text-right">
+            Comprendre l'Histoire
+          </h2>
+          <p class="text-3xl md:text-6xl mb-8">à travers ceux qui l'ont écrite </p>
+
+          <div class="relative grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          
+            <div class="hidden md:block">
+              <img
+                src="/images/about.jpg"
+                alt="À propos de l'histoire"
+                class="w-full h-auto rounded-lg shadow-lg object-cover"
+              />
+            </div>
+
+           
+            <div>
+              <p class="text-md mb-6 leading-relaxed">
+                Bienvenue sur {siteConfig.name}, le site dédié aux personnages historiques qui ont marqué l'histoire mondiale.
+                Ici, nous explorons les vies fascinantes des héros historiques, du monde médiéval aux figures emblématiques de l'époque moderne.
+                Chaque biographie est soigneusement rédigée pour rendre l'histoire vivante et accessible,
+                en s'appuyant sur des sources historiques fiables, issues d'encyclopédies, de musées et de documents d'archives.
+              </p>
+            </div>
+          </div>
+        </div>
+        
+
+        <div>
+                  
+
+          <h3 class="text-xl mb-4 text-center">
+            Nos sources
+          </h3>
+
+          <p class="mb-4 leading-relaxed">
+            Nos articles reposent sur :
+          </p>
+
+          <ul class="list-disc list-inside mb-6 space-y-2">
+            <li>Des biographies historiques et ouvrages académiques de référence</li>
+            <li>Des documents, archives et sources primaires validées par des experts</li>
+            <li>Des recherches rigoureuses pour garantir l’exactitude historique</li>         
+          </ul>
+
+          <h3 class="text-2xl mb-4 text-center">
+            Pourquoi l'histoire ?
+          </h3>
+
+          <p class="mb-6 leading-relaxed">
+            Étudier les figures historiques nous permet de mieux comprendre notre présent. Les héros de l’histoire, par leurs exploits, leurs décisions et leurs échecs, offrent des leçons intemporelles sur le leadership, le courage, l’innovation et la nature humaine.
+            Que ce soit à travers l’histoire médiévale, moderne ou contemporaine, ces récits nous inspirent et nous enseignent des valeurs universelles.
+          </p>
+
+          <div class="border-l-4 p-6 rounded-r-lg">
+            <p class="italic">
+              "L'histoire est le témoin des temps, la lumière de la vérité, la vie de la mémoire, la maîtresse de la vie, la messagère de l'Antiquité."
+            </p>
+            <p class="text-sm mt-2" style="color: #6b7280;">
+              — Cicéron
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section> -->
+
+  <!-- Section CTA -->
+  <section class="py-16 text-white" style="background: linear-gradient(to bottom right, var(--color-text), #1e3a8a);">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl md:text-4xl mb-4">
+        Explorez l'histoire comme jamais auparavant
+      </h2>
+      <p class="text-xl mb-8 max-w-2xl mx-auto" style="color: rgba(255, 255, 255, 0.9);">
+        Parcourez notre collection de biographies et plongez dans les vies extraordinaires des personnages historiques
+      </p>
+      <a
+        href="/articles"
+        class="inline-block px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-all shadow-lg"
+        style="background-color: var(--color-accent); color: var(--color-bg);"
+      >
+        Commencer l'exploration
+      </a>
+    </div>
+  </section>
+</BaseLayout>

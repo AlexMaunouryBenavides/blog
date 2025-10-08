@@ -1,0 +1,120 @@
+---
+interface Props {
+  continents: string[];
+  religions: string[];
+  keywords: string[];
+}
+
+const { continents, religions, keywords } = Astro.props;
+---
+
+<aside class="rounded-lg p-6 sticky top-20">
+  <h3 class="text-xl mb-6" style="color: var(--color-text);">Filtres</h3>
+
+  <!-- Filtre par continent -->
+  <div class="mb-6">
+    <h4 class="mb-3 flex items-center gap-2" style="color: var(--color-text);">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      Continent
+    </h4>
+    <div class="space-y-2">
+      {continents.map((continent) => (
+        <label class="flex items-center cursor-pointer group">
+          <input
+            type="checkbox"
+            name="continent"
+            value={continent}
+            class="filter-checkbox w-4 h-4 rounded focus:ring-2"
+            style="background-color: #f3f4f6; border-color: #d1d5db;"
+          />
+          <span class="ml-2 text-sm" style="color: var(--color-text);">
+            {continent}
+          </span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <!-- Filtre par religion -->
+  <div class="mb-6">
+    <h4 class="mb-3 flex items-center gap-2" style="color: var(--color-text);">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+      </svg>
+      Religion
+    </h4>
+    <div class="space-y-2">
+      {religions.map((religion) => (
+        <label class="flex items-center cursor-pointer group">
+          <input
+            type="checkbox"
+            name="religion"
+            value={religion}
+            class="filter-checkbox w-4 h-4 rounded focus:ring-2"
+            style="background-color: #f3f4f6; border-color: #d1d5db;"
+          />
+          <span class="ml-2 text-sm" style="color: var(--color-text);">
+            {religion}
+          </span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <!-- Filtre par mots-clés -->
+  <div class="mb-6">
+    <h4 class="mb-3 flex items-center gap-2" style="color: var(--color-text);">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+      </svg>
+      Mots-clés
+    </h4>
+    <div class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+      {keywords.slice(0, 10).map((keyword) => (
+        <label class="flex items-center cursor-pointer group">
+          <input
+            type="checkbox"
+            name="keyword"
+            value={keyword}
+            class="filter-checkbox w-4 h-4 rounded focus:ring-2"
+            style="background-color: #f3f4f6; border-color: #d1d5db;"
+          />
+          <span class="ml-2 text-sm" style="color: var(--color-text);">
+            {keyword}
+          </span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <!-- Bouton réinitialiser -->
+  <button
+    id="reset-filters"
+    class="w-full px-4 py-2 rounded-lg hover:opacity-90 transition-all font-medium"
+    style="background-color: var(--color-accent); color: var(--color-bg);"
+  >
+    Réinitialiser les filtres
+  </button>
+</aside>
+
+<script>
+  // Gestionnaire pour les filtres (sera utilisé dans la page articles)
+  const filterCheckboxes = document.querySelectorAll('.filter-checkbox');
+  const resetButton = document.getElementById('reset-filters');
+
+  resetButton?.addEventListener('click', () => {
+    filterCheckboxes.forEach((checkbox) => {
+      (checkbox as HTMLInputElement).checked = false;
+    });
+    // Déclencher l'événement de filtrage
+    window.dispatchEvent(new Event('filtersChanged'));
+  });
+
+  filterCheckboxes.forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      window.dispatchEvent(new Event('filtersChanged'));
+    });
+  });
+</script>

@@ -1,0 +1,20 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const allArticlesGlob = import.meta.glob('../../content/personnages/*.md', { eager: true });
+  const allArticles = Object.values(allArticlesGlob) as any[];
+
+  return allArticles.map((article: any) => ({
+    params: { id: article.frontmatter.id.toString() },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, frontmatter } = article;
+---
+
+<ArticleLayout frontmatter={frontmatter}>
+  <Content />
+</ArticleLayout>
