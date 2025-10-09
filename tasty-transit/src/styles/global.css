@@ -5,14 +5,14 @@
     --color-text: #6c76c0;
     --color-accent: #f21d39;
     --color-bg: #f5f5fa;
-    --color-black: #333;
+    --color-black-text: #333;
   }
 }
 
 body {
   @apply transition-colors duration-200;
   background-color: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-black-text);
   font-family: "Shippori Mincho", serif;
 }
 
@@ -24,6 +24,7 @@ h5,
 h6 {
   font-family: "Shippori Mincho", serif;
   font-weight: 700;
+  color: var(--color-text);
 }
 
 /* Style général de la scrollbar (Chrome, Edge, Safari) */

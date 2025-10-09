@@ -45,14 +45,24 @@ const { articles, title = "NOUVEAUX HÉROS" } = Astro.props;
       </svg>
     </button>
   </div>
+
+   <div class="text-center py-5">
+    <a
+      href="/articles"
+      class="inline-block px-8 py-3 font-semibold hover:opacity-90 transition-all shadow-md hover:shadow-lg"
+      
+    >
+      Explorer tous les héros
+    </a>
+  </div>
+
 </div>
 
 <style>
   .carousel-wrapper {
-    width: 100%;
-    padding: 60px 0;
-    
+    width: 100%;  
     overflow: hidden;
+    padding: 80px 0;
   }
 
   .carousel-title-container {
@@ -85,7 +95,7 @@ const { articles, title = "NOUVEAUX HÉROS" } = Astro.props;
     scroll-behavior: smooth;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    padding: 40px 0;   
+    padding: 10px 0;   
   }
 
   .carousel-track::-webkit-scrollbar {
@@ -134,12 +144,11 @@ const { articles, title = "NOUVEAUX HÉROS" } = Astro.props;
   }
 
   .card-content {
-    padding: 30px;
+    padding: 10px;
     text-align: center;
   }
 
   .card-title {
-    
     font-size: 1.2rem;
     font-weight: normal;
     color: var(--color-text);
@@ -155,8 +164,7 @@ const { articles, title = "NOUVEAUX HÉROS" } = Astro.props;
   }
 
   .card-description {
-    font-size: 14px;
-    color: #666;
+    font-size: 14px;    
     line-height: 1.6;
     margin: 0;
     display: -webkit-box;

@@ -21,21 +21,21 @@ const religions = [...new Set(allArticles.map((article: any) => article.frontmat
 const allKeywords = [...new Set(allArticles.flatMap((article: any) => article.frontmatter.keywords))];
 ---
 
-<BaseLayout title={`Articles | ${siteConfig.name}`} description="Découvrez tous les personnages historiques de notre collection">
-  <div class="py-12">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+<BaseLayout title={`articles | ${siteConfig.name}`} description="Découvrez tous les personnages historiques de notre collection">
+  <div class="py-20">
+    <div class="container px-2 lg:px-0 max-w-7xl mx-auto">
       <!-- En-tête -->
       <div class="mb-8">
-        <h1 class="text-4xl md:text-5xl font-bold mb-4" style="color: var(--color-text);">
-          Tous les personnages
+        <h1 class="text-4xl md:text-5xl mb-2">
+          Chroniques des Siècles
         </h1>
-        <p class="text-lg" style="color: #6b7280;">
-          Explorez notre collection complète de biographies historiques
+        <p class="text-md ">
+          Un voyage à travers les époques et les mémoires humaines.
         </p>
       </div>
 
       <!-- Barre de recherche -->
-      <div class="mb-8">
+      <div class="my-10">
         <SearchBar />
       </div>
 

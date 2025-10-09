@@ -1,0 +1,184 @@
+---
+interface AccordionItem {
+  title: string;
+  content: string;
+}
+
+interface Props {
+  items: AccordionItem[];
+  allowMultiple?: boolean;
+}
+
+const { items, allowMultiple = false } = Astro.props;
+---
+
+<div class="accordion">
+  {items.map((item, index) => (
+    <div class="accordion-item" data-index={index}>
+      <button
+        class="accordion-header"
+        type="button"
+        aria-expanded="false"
+        aria-controls={`accordion-content-${index}`}
+      >
+        <span class="accordion-title">{item.title}</span>
+        <svg
+          class="accordion-icon"
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M5 7.5L10 12.5L15 7.5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <div
+        class="accordion-content"
+        id={`accordion-content-${index}`}
+        aria-hidden="true"
+      >
+        <div class="accordion-content-inner">
+          <p>{item.content}</p>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .accordion {
+    width: 100%;
+    padding-top: 4rem;
+  }
+
+  .accordion-item {
+    border-bottom: 1px solid rgba(29, 50, 191, 0.1);
+  }
+
+  .accordion-item:last-child {
+    border-bottom: none;
+  }
+
+  .accordion-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+  }
+
+  
+
+
+  .accordion-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    transition: color 0.3s ease;
+  }
+
+  
+
+  .accordion-icon {
+    flex-shrink: 0;
+    color: var(--color-text);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .accordion-item.active .accordion-icon {
+    transform: rotate(180deg);
+  }
+
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+   
+  }
+
+  .accordion-item.active .accordion-content {
+    max-height: 500px;
+  }
+
+  .accordion-content-inner {
+    padding: 0 0 1.25rem 0;
+  }
+
+  .accordion-content-inner p {
+    margin: 0;
+    
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  /* Animation pour le contenu */
+  .accordion-content {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  .accordion-item.active .accordion-content {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<script define:vars={{ allowMultiple }}>
+  document.addEventListener('DOMContentLoaded', () => {
+    const accordion = document.querySelector('.accordion');
+    if (!accordion) return;
+
+    const items = accordion.querySelectorAll('.accordion-item');
+
+    items.forEach((item) => {
+      const header = item.querySelector('.accordion-header');
+      const content = item.querySelector('.accordion-content');
+
+      if (!header || !content) return;
+
+      header.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+
+        // Si allowMultiple est false, fermer tous les autres items
+        if (!allowMultiple) {
+          items.forEach((otherItem) => {
+            if (otherItem !== item) {
+              otherItem.classList.remove('active');
+              const otherHeader = otherItem.querySelector('.accordion-header');
+              const otherContent = otherItem.querySelector('.accordion-content');
+              if (otherHeader) otherHeader.setAttribute('aria-expanded', 'false');
+              if (otherContent) otherContent.setAttribute('aria-hidden', 'true');
+            }
+          });
+        }
+
+        // Toggle l'item actuel
+        if (isActive) {
+          item.classList.remove('active');
+          header.setAttribute('aria-expanded', 'false');
+          content.setAttribute('aria-hidden', 'true');
+        } else {
+          item.classList.add('active');
+          header.setAttribute('aria-expanded', 'true');
+          content.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+  });
+</script>

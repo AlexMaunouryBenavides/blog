@@ -2,8 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import CardCarousel from '../components/CardCarousel.astro';
+import Accordion from '../components/Accordion.astro';
+import ImageTextSection from '../components/ImageTextSection.astro';
 import { siteConfig } from '../data/config/site.js';
-import About from '../components/About.astro';
+import { accordionItems } from '../data/accordionItems';
 
 // Récupérer tous les articles Markdown
 const allArticlesGlob = import.meta.glob('../content/personnages/*.md', { eager: true });
@@ -16,6 +18,8 @@ const sortedArticles = allArticles.sort((a: any, b: any) => {
 
 // Prendre les 3 derniers articles
 const latestArticles = sortedArticles.slice(0,5);
+
+
 
 // JSON-LD pour la page d'accueil
 const jsonLd = {
@@ -49,35 +53,47 @@ const jsonLd = {
   <!-- Section des derniers articles avec carousel -->
   <CardCarousel articles={latestArticles} title="Nouveaux héros" />
 
-  <div class="text-center">
-    <a
-      href="/articles"
-      class="inline-block px-8 py-3 font-semibold hover:opacity-90 transition-all shadow-md hover:shadow-lg"
-      
-    >
-      Explorer tous les héros
-    </a>
-  </div>
+ 
 
   <!-- Section À propos -->
-   <About/>  
+  <ImageTextSection
+    imageSrc="/images/about.jpg"
+    imageAlt="À propos de l'histoire"
+    title="Comprendre l'histoire"
+    subtitle="à travers ceux qui l'ont écrite"
+    content={`Bienvenue sur ${siteConfig.name}, le site dédié aux personnages historiques qui ont marqué l'histoire mondiale. Ici, nous explorons les vies fascinantes des héros historiques, du monde médiéval aux figures emblématiques de l'époque moderne. Chaque biographie est soigneusement rédigée pour rendre l'histoire vivante et accessible, en s'appuyant sur des sources historiques fiables, issues d'encyclopédies, de musées et de documents d'archives.`}
+    reverse={false}
+  />
+ 
+ 
+    <div class="container mx-auto px-4">
 
-  <!-- Section CTA -->
-  <section class="py-16 text-white" style="background: linear-gradient(to bottom right, var(--color-text), #1e3a8a);">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-3xl md:text-4xl mb-4">
-        Explorez l'histoire comme jamais auparavant
-      </h2>
-      <p class="text-xl mb-8 max-w-2xl mx-auto" style="color: rgba(255, 255, 255, 0.9);">
-        Parcourez notre collection de biographies et plongez dans les vies extraordinaires des personnages historiques
-      </p>
-      <a
-        href="/articles"
-        class="inline-block px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-all shadow-lg"
-        style="background-color: var(--color-accent); color: var(--color-bg);"
-      >
-        Commencer l'exploration
-      </a>
-    </div>
-  </section>
+      <div class="max-w-7xl py-5 mx-auto lg:pt-32">  
+
+        <div>
+
+          <h3 class="text-2xl text-center">
+            Nos sources
+          </h3>    
+            <Accordion items={accordionItems} allowMultiple={false} />
+
+          <div class="lg:pb-80 pt-20">
+
+            <ImageTextSection
+              imageSrc="/images/book.webp"
+              imageAlt="À propos de l'histoire"
+              title="Pourquoi l'histoire ?"
+              subtitle=""
+              content={`Étudier les figures historiques nous permet de mieux comprendre notre présent. Les héros de l’histoire, par leurs exploits, leurs décisions et leurs échecs, offrent des leçons intemporelles sur le leadership, le courage, l’innovation et la nature humaine.
+                    Que ce soit à travers l’histoire médiévale, moderne ou contemporaine, ces récits nous inspirent et nous enseignent des valeurs universelles.`}
+              reverse={true}
+              />
+          </div>
+        
+          </div>
+        </div>
+      </div>   
+ 
+
+ 
 </BaseLayout>
