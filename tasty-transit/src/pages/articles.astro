@@ -5,20 +5,20 @@ import FilterSidebar from '../components/FilterSidebar.astro';
 import SearchBar from '../components/SearchBar.astro';
 import LoadMoreButton from '../components/LoadMoreButton.astro';
 import { siteConfig } from '../data/config/site.js';
+import { getCollection } from 'astro:content';
 
-// Récupérer tous les articles
-const allArticlesGlob = import.meta.glob('../content/personnages/*.md', { eager: true });
-const allArticles = Object.values(allArticlesGlob) as any[];
+// Récupérer tous les articles via Collections
+const allArticles = await getCollection('personnages');
 
 // Trier par date
-const sortedArticles = allArticles.sort((a: any, b: any) => {
-  return new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime();
+const sortedArticles = allArticles.sort((a, b) => {
+  return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
 });
 
 // Extraire les valeurs uniques pour les filtres
-const continents = [...new Set(allArticles.map((article: any) => article.frontmatter.continent))];
-const religions = [...new Set(allArticles.map((article: any) => article.frontmatter.religion))];
-const allKeywords = [...new Set(allArticles.flatMap((article: any) => article.frontmatter.keywords))];
+const continents = [...new Set(allArticles.map((article) => article.data.continent))];
+const religions = [...new Set(allArticles.map((article) => article.data.religion))];
+const allKeywords = [...new Set(allArticles.flatMap((article) => article.data.keywords))];
 ---
 
 <BaseLayout title={`articles | ${siteConfig.name}`} description="Découvrez tous les personnages historiques de notre collection">
@@ -50,8 +50,8 @@ const allKeywords = [...new Set(allArticles.flatMap((article: any) => article.fr
         <div class="lg:col-span-3">
           <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {sortedArticles.map((article) => (
-              <div class="article-item" data-continent={article.frontmatter.continent} data-religion={article.frontmatter.religion} data-keywords={JSON.stringify(article.frontmatter.keywords)}>
-                <ArticleCard {...article.frontmatter} />
+              <div class="article-item" data-continent={article.data.continent} data-religion={article.data.religion} data-keywords={JSON.stringify(article.data.keywords)}>
+                <ArticleCard {...article.data} />
               </div>
             ))}
           </div>

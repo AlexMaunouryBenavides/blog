@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import Prose from '../components/Prose.astro';
 import { siteConfig } from '../data/config/site.js';
 
 interface Props {
@@ -128,9 +129,9 @@ const jsonLd = {
         </header>
 
         <!-- Contenu de l'article -->
-        <div class="prose prose-lg max-w-none">
+        <Prose>
           <slot />
-        </div>
+        </Prose>
 
         <!-- Navigation entre articles -->
         <div class="mt-12 pt-8 border-t">

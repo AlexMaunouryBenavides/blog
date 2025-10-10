@@ -46,11 +46,12 @@ import { siteConfig } from '../data/config/site.js';
     </div>
 
     <!-- Menu mobile dropdown -->
-    <div id="mobile-menu" class="hidden md:hidden pb-4 ">
-      {menuItems.map((item) => (
+    <div id="mobile-menu" class="md:hidden pb-4 overflow-hidden" style="height: 0;">
+      {menuItems.map((item, index) => (
         <a
           href={item.href}
-          class="block py-3 text-center transition-colors hover:bg-[var(--color-text)] hover:text-[var(--color-bg)] "
+          class="mobile-menu-item block py-3 text-center transition-colors hover:bg-[var(--color-text)] hover:text-[var(--color-bg)] opacity-0"
+          data-index={index}
         >
           {item.name}
         </a>
@@ -59,23 +60,77 @@ import { siteConfig } from '../data/config/site.js';
   </nav>
 </header>
 
+<style>
+  .mobile-menu-item {
+    transform: translateX(-100%);
+  }
+</style>
+
 <script>
+  import gsap from 'gsap';
+
   const mobileMenuButton = document.getElementById('mobile-menu-button');
   const mobileMenu = document.getElementById('mobile-menu');
   const header = document.getElementById('header-bg');
-  
+  const menuItems = document.querySelectorAll('.mobile-menu-item');
+
+  let isMenuOpen = false;
 
   mobileMenuButton?.addEventListener('click', () => {
-    mobileMenu?.classList.toggle('hidden');
+    if (!isMenuOpen) {
+      // Ouvrir le menu
+      isMenuOpen = true;
+
+      // Calculer la hauteur totale nécessaire
+      const totalHeight = Array.from(menuItems).reduce((acc, item) => {
+        return acc + (item as HTMLElement).offsetHeight;
+      }, 0);
+
+      // Animation d'ouverture
+      gsap.to(mobileMenu, {
+        height: totalHeight,
+        duration: 0.5,
+        ease: 'power3.out'
+      });
+
+      // Animation des items avec stagger
+      gsap.to(menuItems, {
+        x: 0,
+        opacity: 1,
+        duration: 0.6,
+        stagger: 0.1,
+        ease: 'power3.out',
+        delay: 0.2
+      });
+    } else {
+      // Fermer le menu
+      isMenuOpen = false;
+
+      // Animation de fermeture des items
+      gsap.to(menuItems, {
+        x: -100,
+        opacity: 0,
+        duration: 0.4,
+        stagger: 0.05,
+        ease: 'power3.in'
+      });
+
+      // Animation de fermeture du conteneur
+      gsap.to(mobileMenu, {
+        height: 0,
+        duration: 0.5,
+        ease: 'power3.in',
+        delay: 0.3
+      });
+    }
   });
 
-  let isScrolled = false; // état actuel
+  let isScrolled = false;
 
   const handleScroll = () => {
     const scrolled = window.scrollY >= 100;
 
     if (scrolled !== isScrolled) {
-      // On ne change les classes que si l'état a changé
       if (scrolled) {
         header?.classList.add('bg-[var(--color-bg)]/40');
       } else {

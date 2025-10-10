@@ -1,20 +1,20 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const allArticlesGlob = import.meta.glob('../../content/personnages/*.md', { eager: true });
-  const allArticles = Object.values(allArticlesGlob) as any[];
+  const allArticles = await getCollection('personnages');
 
-  return allArticles.map((article: any) => ({
-    params: { id: article.frontmatter.id.toString() },
-    props: { article },
+  return allArticles.map((article) => ({
+    params: { id: article.data.id.toString() },
+    props: { entry: article },
   }));
 }
 
-const { article } = Astro.props;
-const { Content, frontmatter } = article;
+const { entry } = Astro.props;
+const { Content } = await render(entry);
 ---
 
-<ArticleLayout frontmatter={frontmatter}>
+<ArticleLayout frontmatter={entry.data}>
   <Content />
 </ArticleLayout>

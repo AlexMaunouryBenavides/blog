@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Shippori+Mincho&display=swap");
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
 @layer base {
   :root {
     --color-text: #6c76c0;
@@ -51,4 +53,64 @@ h6 {
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--color-text) var(--color-black);
+}
+
+/* Styles personnalisés pour le contenu Markdown */
+.prose {
+  max-width: none;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-family: "Antic Didone", serif;
+}
+
+.prose p {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.prose ul,
+.prose ol {
+  font-size: 0.875rem;
+}
+
+.prose li {
+  font-size: 0.875rem;
+}
+
+.prose img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  display: block;
+}
+
+.prose hr {
+  border-color: rgba(29, 50, 191, 0.2);
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  border-top-width: 1px;
+}
+
+.prose a {
+  color: #F21D39;
+  text-decoration: none;
+}
+
+.prose a:hover {
+  color: #d11a32;
+  text-decoration: underline;
 }
